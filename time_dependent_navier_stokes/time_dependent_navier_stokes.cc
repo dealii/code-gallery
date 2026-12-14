@@ -681,8 +681,8 @@ namespace fluid
     // are needed: nonzero constraint and zero constraint.
     nonzero_constraints.clear();
     zero_constraints.clear();
-    nonzero_constraints.reinit(locally_relevant_dofs);
-    zero_constraints.reinit(locally_relevant_dofs);
+    nonzero_constraints.reinit(dof_handler.locally_owned_dofs(), locally_relevant_dofs);
+    zero_constraints.reinit(dof_handler.locally_owned_dofs(), locally_relevant_dofs);
     DoFTools::make_hanging_node_constraints(dof_handler, nonzero_constraints);
     DoFTools::make_hanging_node_constraints(dof_handler, zero_constraints);
 

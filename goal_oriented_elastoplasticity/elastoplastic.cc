@@ -2502,7 +2502,7 @@ namespace ElastoPlastic
     constraints_dirichlet_and_hanging_nodes_dual.clear ();
     constraints_dirichlet_and_hanging_nodes_dual.merge(constraints_hanging_nodes_dual);
 
-    std::vector<bool> component_mask(dim);
+    ComponentMask component_mask(dim, false);
 
     if (base_mesh == "Timoshenko beam")
       {
@@ -2515,16 +2515,16 @@ namespace ElastoPlastic
     else if (base_mesh == "Thick_tube_internal_pressure")
       {
         // the boundary x = 0
-        component_mask[0] = true;
-        component_mask[1] = false;
+        component_mask.set(0, true);
+        component_mask.set(1, false);
         VectorTools::interpolate_boundary_values (dof_handler_dual,
                                                   2,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
                                                   constraints_dirichlet_and_hanging_nodes_dual,
                                                   component_mask);
         // the boundary y = 0
-        component_mask[0] = false;
-        component_mask[1] = true;
+        component_mask.set(0, false);
+        component_mask.set(1, true);
         VectorTools::interpolate_boundary_values (dof_handler_dual,
                                                   3,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
@@ -2534,27 +2534,27 @@ namespace ElastoPlastic
     else if (base_mesh == "Perforated_strip_tension")
       {
         // the boundary x = 0
-        component_mask[0] = true;
-        component_mask[1] = false;
-        component_mask[2] = false;
+        component_mask.set(0, true);
+        component_mask.set(1, false);
+        component_mask.set(2, false);
         VectorTools::interpolate_boundary_values (dof_handler_dual,
                                                   4,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
                                                   constraints_dirichlet_and_hanging_nodes_dual,
                                                   component_mask);
         // the boundary y = 0
-        component_mask[0] = false;
-        component_mask[1] = true;
-        component_mask[2] = false;
+        component_mask.set(0, false);
+        component_mask.set(1, true);
+        component_mask.set(2, false);
         VectorTools::interpolate_boundary_values (dof_handler_dual,
                                                   1,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
                                                   constraints_dirichlet_and_hanging_nodes_dual,
                                                   component_mask);
         // the boundary y = imposed incremental displacement
-        component_mask[0] = false;
-        component_mask[1] = true;
-        component_mask[2] = false;
+        component_mask.set(0, false);
+        component_mask.set(1, true);
+        component_mask.set(2, false);
         VectorTools::interpolate_boundary_values (dof_handler_dual,
                                                   3,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
@@ -2564,9 +2564,9 @@ namespace ElastoPlastic
     else if (base_mesh == "Cantiliver_beam_3d")
       {
         // the boundary x = y = z = 0
-        component_mask[0] = true;
-        component_mask[1] = true;
-        component_mask[2] = true;
+        component_mask.set(0, true);
+        component_mask.set(1, true);
+        component_mask.set(2, true);
         VectorTools::interpolate_boundary_values (dof_handler_dual,
                                                   1,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
@@ -4068,7 +4068,7 @@ namespace ElastoPlastic
     /* setup hanging nodes and Dirichlet constraints */
     {
       TimerOutput::Scope t(computing_timer, "Setup: constraints");
-      constraints_hanging_nodes.reinit(locally_relevant_dofs);
+      constraints_hanging_nodes.reinit(locally_owned_dofs, locally_relevant_dofs);
       DoFTools::make_hanging_node_constraints(dof_handler,
                                               constraints_hanging_nodes);
       constraints_hanging_nodes.close();
@@ -4132,10 +4132,10 @@ namespace ElastoPlastic
   void
   ElastoPlasticProblem<dim>::compute_dirichlet_constraints ()
   {
-    constraints_dirichlet_and_hanging_nodes.reinit(locally_relevant_dofs);
+    constraints_dirichlet_and_hanging_nodes.reinit(locally_owned_dofs, locally_relevant_dofs);
     constraints_dirichlet_and_hanging_nodes.merge(constraints_hanging_nodes);
 
-    std::vector<bool> component_mask(dim);
+    ComponentMask component_mask(dim, false);
 
     if (base_mesh == "Timoshenko beam")
       {
@@ -4148,16 +4148,16 @@ namespace ElastoPlastic
     else if (base_mesh == "Thick_tube_internal_pressure")
       {
         // the boundary x = 0
-        component_mask[0] = true;
-        component_mask[1] = false;
+        component_mask.set(0, true);
+        component_mask.set(1, false);
         VectorTools::interpolate_boundary_values (dof_handler,
                                                   2,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
                                                   constraints_dirichlet_and_hanging_nodes,
                                                   component_mask);
         // the boundary y = 0
-        component_mask[0] = false;
-        component_mask[1] = true;
+        component_mask.set(0, false);
+        component_mask.set(1, true);
         VectorTools::interpolate_boundary_values (dof_handler,
                                                   3,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
@@ -4167,27 +4167,27 @@ namespace ElastoPlastic
     else if (base_mesh == "Perforated_strip_tension")
       {
         // the boundary x = 0
-        component_mask[0] = true;
-        component_mask[1] = false;
-        component_mask[2] = false;
+        component_mask.set(0, true);
+        component_mask.set(1, false);
+        component_mask.set(2, false);
         VectorTools::interpolate_boundary_values (dof_handler,
                                                   4,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
                                                   constraints_dirichlet_and_hanging_nodes,
                                                   component_mask);
         // the boundary y = 0
-        component_mask[0] = false;
-        component_mask[1] = true;
-        component_mask[2] = false;
+        component_mask.set(0, false);
+        component_mask.set(1, true);
+        component_mask.set(2, false);
         VectorTools::interpolate_boundary_values (dof_handler,
                                                   1,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
                                                   constraints_dirichlet_and_hanging_nodes,
                                                   component_mask);
         // the boundary y = imposed incremental displacement
-        component_mask[0] = false;
-        component_mask[1] = true;
-        component_mask[2] = false;
+        component_mask.set(0, false);
+        component_mask.set(1, true);
+        component_mask.set(2, false);
         VectorTools::interpolate_boundary_values (dof_handler,
                                                   3,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),
@@ -4197,9 +4197,9 @@ namespace ElastoPlastic
     else if (base_mesh == "Cantiliver_beam_3d")
       {
         // the boundary x = y = z = 0
-        component_mask[0] = true;
-        component_mask[1] = true;
-        component_mask[2] = true;
+        component_mask.set(0, true);
+        component_mask.set(1, true);
+        component_mask.set(2, true);
         VectorTools::interpolate_boundary_values (dof_handler,
                                                   1,
                                                   EquationData::IncrementalBoundaryValues<dim>(present_time, end_time),

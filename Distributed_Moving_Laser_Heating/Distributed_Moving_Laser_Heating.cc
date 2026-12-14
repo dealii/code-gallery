@@ -214,7 +214,7 @@ void LaserHeating<dim>::setup_system ()
   system_rhs_T.reinit       (locally_owned_dofs,mpi_communicator);
 
   constraints_T.clear();
-  constraints_T.reinit (locally_relevant_dofs);
+  constraints_T.reinit (locally_owned_dofs, locally_relevant_dofs);
   DoFTools::make_hanging_node_constraints (dof_handler, constraints_T);
   constraints_T.close();
 

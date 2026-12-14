@@ -500,7 +500,7 @@ namespace FracturePropagation
   PhaseField::setup_constraints_elastic (const unsigned int load_step)
   {
     constraints_elastic.clear ();
-    constraints_elastic.reinit (locally_relevant_dofs_elastic);
+    constraints_elastic.reinit (locally_owned_dofs_elastic, locally_relevant_dofs_elastic);
 
     DoFTools::make_hanging_node_constraints (dof_handler_elastic,
         constraints_elastic);
@@ -777,7 +777,7 @@ namespace FracturePropagation
     TimerOutput::Scope ts (computing_timer, "setup_bv_damage");
 
     constraints_damage.clear ();
-    constraints_damage.reinit (locally_relevant_dofs_damage);
+    constraints_damage.reinit (locally_owned_dofs_damage, locally_relevant_dofs_damage);
     DoFTools::make_hanging_node_constraints (dof_handler_damage,
         constraints_damage);
 

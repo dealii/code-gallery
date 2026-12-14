@@ -592,9 +592,9 @@ namespace NS_TRBDF2 {
 
         /*--- Now we loop over all the quadrature points to compute the integrals ---*/
         for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-          const auto& n_plus                 = phi_p.get_normal_vector(q); /*--- The normal vector is the same
-                                                                                 for both phi_p and phi_m. If the face is interior,
-                                                                                 it correspond to the outer normal ---*/
+          const auto& n_plus                 = phi_p.normal_vector(q); /*--- The normal vector is the same
+                                                                             for both phi_p and phi_m. If the face is interior,
+                                                                             it correspond to the outer normal ---*/
 
           const auto& avg_grad_u_old         = 0.5*(phi_old_p.get_gradient(q) + phi_old_m.get_gradient(q));
           const auto& avg_tensor_product_u_n = 0.5*(outer_product(phi_old_p.get_value(q), phi_old_extr_p.get_value(q)) +
@@ -638,7 +638,7 @@ namespace NS_TRBDF2 {
 
         /*--- Now we loop over all the quadrature points to compute the integrals ---*/
         for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-          const auto& n_plus                       = phi_p.get_normal_vector(q);
+          const auto& n_plus                       = phi_p.normal_vector(q);
 
           const auto& avg_grad_u_old               = 0.5*(phi_old_p.get_gradient(q) + phi_old_m.get_gradient(q));
           const auto& avg_grad_u_int               = 0.5*(phi_int_p.get_gradient(q) + phi_int_m.get_gradient(q));
@@ -687,12 +687,12 @@ namespace NS_TRBDF2 {
         phi.reinit(face);
 
         const auto boundary_id = data.get_boundary_id(face); /*--- Get the id in order to impose the proper boundary condition ---*/
-        const auto coef_jump   = (boundary_id == 1) ? 0.0 : C_u*std::abs((phi.get_normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
+        const auto coef_jump   = (boundary_id == 1) ? 0.0 : C_u*std::abs((phi.normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
         const double aux_coeff = (boundary_id == 1) ? 0.0 : 1.0;
 
         /*--- Now we loop over all the quadrature points to compute the integrals ---*/
         for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-          const auto& n_plus             = phi.get_normal_vector(q);
+          const auto& n_plus             = phi.normal_vector(q);
 
           const auto& grad_u_old         = phi_old.get_gradient(q);
           const auto& tensor_product_u_n = outer_product(phi_old.get_value(q), phi_old_extr.get_value(q));
@@ -743,12 +743,12 @@ namespace NS_TRBDF2 {
         phi.reinit(face);
 
         const auto boundary_id = data.get_boundary_id(face);
-        const auto coef_jump   = (boundary_id == 1) ? 0.0 : C_u*std::abs((phi.get_normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
+        const auto coef_jump   = (boundary_id == 1) ? 0.0 : C_u*std::abs((phi.normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
         const double aux_coeff = (boundary_id == 1) ? 0.0 : 1.0;
 
         /*--- Now we loop over all the quadrature points to compute the integrals ---*/
         for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-          const auto& n_plus                   = phi.get_normal_vector(q);
+          const auto& n_plus                   = phi.normal_vector(q);
 
           const auto& grad_u_old               = phi_old.get_gradient(q);
           const auto& grad_u_int               = phi_int.get_gradient(q);
@@ -865,7 +865,7 @@ namespace NS_TRBDF2 {
 
       /*--- Now we loop over all the quadrature points to compute the integrals ---*/
       for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-        const auto& n_plus           = phi_p.get_normal_vector(q);
+        const auto& n_plus           = phi_p.normal_vector(q);
         const auto& avg_u_star_star  = 0.5*(phi_proj_p.get_value(q) + phi_proj_m.get_value(q));
 
         phi_p.submit_value(-coeff*scalar_product(avg_u_star_star, n_plus), q);
@@ -899,7 +899,7 @@ namespace NS_TRBDF2 {
 
       /*--- Now we loop over all the quadrature points to compute the integrals ---*/
       for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-        const auto& n_plus = phi.get_normal_vector(q);
+        const auto& n_plus = phi.normal_vector(q);
 
         phi.submit_value(-coeff*scalar_product(phi_proj.get_value(q), n_plus), q);
       }
@@ -1014,12 +1014,12 @@ namespace NS_TRBDF2 {
         phi_old_extr_m.reinit(face);
         phi_old_extr_m.gather_evaluate(u_extr, EvaluationFlags::values);
 
-        const auto coef_jump = C_u*0.5*(std::abs((phi_p.get_normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
-                                        std::abs((phi_m.get_normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
+        const auto coef_jump = C_u*0.5*(std::abs((phi_p.normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
+                                        std::abs((phi_m.normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
 
         /*--- Now we loop over all quadrature points ---*/
         for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-          const auto& n_plus                   = phi_p.get_normal_vector(q);
+          const auto& n_plus                   = phi_p.normal_vector(q);
 
           const auto& avg_grad_u_int           = 0.5*(phi_p.get_gradient(q) + phi_m.get_gradient(q));
           const auto& jump_u_int               = phi_p.get_value(q) - phi_m.get_value(q);
@@ -1057,12 +1057,12 @@ namespace NS_TRBDF2 {
         phi_extr_m.reinit(face);
         phi_extr_m.gather_evaluate(u_extr, EvaluationFlags::values);
 
-        const auto coef_jump = C_u*0.5*(std::abs((phi_p.get_normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
-                                        std::abs((phi_m.get_normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
+        const auto coef_jump = C_u*0.5*(std::abs((phi_p.normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
+                                        std::abs((phi_m.normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
 
         /*--- Now we loop over all quadrature points ---*/
         for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-          const auto& n_plus               = phi_p.get_normal_vector(q);
+          const auto& n_plus               = phi_p.normal_vector(q);
 
           const auto& avg_grad_u           = 0.5*(phi_p.get_gradient(q) + phi_m.get_gradient(q));
           const auto& jump_u               = phi_p.get_value(q) - phi_m.get_value(q);
@@ -1106,7 +1106,7 @@ namespace NS_TRBDF2 {
         phi_old_extr.gather_evaluate(u_extr, EvaluationFlags::values);
 
         const auto boundary_id = data.get_boundary_id(face);
-        const auto coef_jump   = C_u*std::abs((phi.get_normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
+        const auto coef_jump   = C_u*std::abs((phi.normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
 
         /*--- The application of the mirror principle is not so trivial because we have a Dirichlet condition
               on a single component for the outflow; so we distinguish the two cases ---*/
@@ -1115,7 +1115,7 @@ namespace NS_TRBDF2 {
 
           /*--- Now we loop over all quadrature points ---*/
           for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-            const auto& n_plus               = phi.get_normal_vector(q);
+            const auto& n_plus               = phi.normal_vector(q);
             const auto& grad_u_int           = phi.get_gradient(q);
             const auto& u_int                = phi.get_value(q);
             const auto& tensor_product_u_int = outer_product(phi.get_value(q), phi_old_extr.get_value(q));
@@ -1130,7 +1130,7 @@ namespace NS_TRBDF2 {
         else {
           /*--- Now we loop over all quadrature points ---*/
           for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-            const auto& n_plus               = phi.get_normal_vector(q);
+            const auto& n_plus               = phi.normal_vector(q);
             const auto& grad_u_int           = phi.get_gradient(q);
             const auto& u_int                = phi.get_value(q);
             const auto& lambda               = std::abs(scalar_product(phi_old_extr.get_value(q), n_plus));
@@ -1171,14 +1171,14 @@ namespace NS_TRBDF2 {
         phi_extr.gather_evaluate(u_extr, EvaluationFlags::values);
 
         const auto boundary_id = data.get_boundary_id(face);
-        const auto coef_jump   = C_u*std::abs((phi.get_normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
+        const auto coef_jump   = C_u*std::abs((phi.normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
 
         if(boundary_id != 1) {
           const double coef_trasp = 0.0;
 
           /*--- Now we loop over all quadrature points ---*/
           for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-            const auto& n_plus           = phi.get_normal_vector(q);
+            const auto& n_plus           = phi.normal_vector(q);
             const auto& grad_u           = phi.get_gradient(q);
             const auto& u                = phi.get_value(q);
             const auto& tensor_product_u = outer_product(phi.get_value(q), phi_extr.get_value(q));
@@ -1193,7 +1193,7 @@ namespace NS_TRBDF2 {
         else {
           /*--- Now we loop over all quadrature points ---*/
           for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-            const auto& n_plus           = phi.get_normal_vector(q);
+            const auto& n_plus           = phi.normal_vector(q);
             const auto& grad_u           = phi.get_gradient(q);
             const auto& u                = phi.get_value(q);
             const auto& lambda           = std::abs(scalar_product(phi_extr.get_value(q), n_plus));
@@ -1271,12 +1271,12 @@ namespace NS_TRBDF2 {
       phi_m.reinit(face);
       phi_m.gather_evaluate(src, EvaluationFlags::values | EvaluationFlags::gradients);
 
-      const auto coef_jump = C_p*0.5*(std::abs((phi_p.get_normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
-                                      std::abs((phi_m.get_normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
+      const auto coef_jump = C_p*0.5*(std::abs((phi_p.normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
+                                      std::abs((phi_m.normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
 
       /*--- Loop over quadrature points ---*/
       for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-        const auto& n_plus        = phi_p.get_normal_vector(q);
+        const auto& n_plus        = phi_p.normal_vector(q);
 
         const auto& avg_grad_pres = 0.5*(phi_p.get_gradient(q) + phi_m.get_gradient(q));
         const auto& jump_pres     = phi_p.get_value(q) - phi_m.get_value(q);
@@ -1309,10 +1309,10 @@ namespace NS_TRBDF2 {
         phi.reinit(face);
         phi.gather_evaluate(src, EvaluationFlags::values | EvaluationFlags::gradients);
 
-        const auto coef_jump = C_p*std::abs((phi.get_normal_vector(0)*phi.inverse_jacobian(0))[dim - 1]);
+        const auto coef_jump = C_p*std::abs((phi.normal_vector(0)*phi.inverse_jacobian(0))[dim - 1]);
 
         for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-          const auto& n_plus    = phi.get_normal_vector(q);
+          const auto& n_plus    = phi.normal_vector(q);
 
           const auto& grad_pres = phi.get_gradient(q);
           const auto& pres      = phi.get_value(q);
@@ -1550,8 +1550,8 @@ namespace NS_TRBDF2 {
         phi_p.reinit(face);
         phi_m.reinit(face);
 
-        const auto coef_jump = C_u*0.5*(std::abs((phi_p.get_normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
-                                        std::abs((phi_m.get_normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
+        const auto coef_jump = C_u*0.5*(std::abs((phi_p.normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
+                                        std::abs((phi_m.normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
 
         /*--- Loop over dofs. We will set all equal to zero apart from the current one ---*/
         for(unsigned int i = 0; i < phi_p.dofs_per_component; ++i) {
@@ -1566,7 +1566,7 @@ namespace NS_TRBDF2 {
 
           /*--- Loop over quadrature points to compute the integral ---*/
           for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-            const auto& n_plus                   = phi_p.get_normal_vector(q);
+            const auto& n_plus                   = phi_p.normal_vector(q);
             const auto& avg_grad_u_int           = 0.5*(phi_p.get_gradient(q) + phi_m.get_gradient(q));
             const auto& jump_u_int               = phi_p.get_value(q) - phi_m.get_value(q);
             const auto& avg_tensor_product_u_int = 0.5*(outer_product(phi_p.get_value(q), phi_old_extr_p.get_value(q)) +
@@ -1616,8 +1616,8 @@ namespace NS_TRBDF2 {
         phi_p.reinit(face);
         phi_m.reinit(face);
 
-        const auto coef_jump = C_u*0.5*(std::abs((phi_p.get_normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
-                                        std::abs((phi_m.get_normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
+        const auto coef_jump = C_u*0.5*(std::abs((phi_p.normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
+                                        std::abs((phi_m.normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
 
         /*--- Loop over dofs. We will set all equal to zero apart from the current one ---*/
         for(unsigned int i = 0; i < phi_p.dofs_per_component; ++i) {
@@ -1632,7 +1632,7 @@ namespace NS_TRBDF2 {
 
           /*--- Loop over quadrature points to compute the integral ---*/
           for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-            const auto& n_plus               = phi_p.get_normal_vector(q);
+            const auto& n_plus               = phi_p.normal_vector(q);
             const auto& avg_grad_u           = 0.5*(phi_p.get_gradient(q) + phi_m.get_gradient(q));
             const auto& jump_u               = phi_p.get_value(q) - phi_m.get_value(q);
             const auto& avg_tensor_product_u = 0.5*(outer_product(phi_p.get_value(q), phi_extr_p.get_value(q)) +
@@ -1687,7 +1687,7 @@ namespace NS_TRBDF2 {
         phi.reinit(face);
 
         const auto boundary_id = data.get_boundary_id(face);
-        const auto coef_jump   = C_u*std::abs((phi.get_normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
+        const auto coef_jump   = C_u*std::abs((phi.normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
 
         if(boundary_id != 1) {
           const double coef_trasp = 0.0;
@@ -1701,7 +1701,7 @@ namespace NS_TRBDF2 {
 
             /*--- Loop over quadrature points to compute the integral ---*/
             for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-              const auto& n_plus               = phi.get_normal_vector(q);
+              const auto& n_plus               = phi.normal_vector(q);
               const auto& grad_u_int           = phi.get_gradient(q);
               const auto& u_int                = phi.get_value(q);
               const auto& tensor_product_u_int = outer_product(phi.get_value(q), phi_old_extr.get_value(q));
@@ -1728,7 +1728,7 @@ namespace NS_TRBDF2 {
 
             /*--- Loop over quadrature points to compute the integral ---*/
             for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-              const auto& n_plus               = phi.get_normal_vector(q);
+              const auto& n_plus               = phi.normal_vector(q);
               const auto& grad_u_int           = phi.get_gradient(q);
               const auto& u_int                = phi.get_value(q);
               const auto& lambda               = std::abs(scalar_product(phi_old_extr.get_value(q), n_plus));
@@ -1777,7 +1777,7 @@ namespace NS_TRBDF2 {
         phi.reinit(face);
 
         const auto boundary_id = data.get_boundary_id(face);
-        const auto coef_jump   = C_u*std::abs((phi.get_normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
+        const auto coef_jump   = C_u*std::abs((phi.normal_vector(0) * phi.inverse_jacobian(0))[dim - 1]);
 
         if(boundary_id != 1) {
           const double coef_trasp = 0.0;
@@ -1791,7 +1791,7 @@ namespace NS_TRBDF2 {
 
             /*--- Loop over quadrature points to compute the integral ---*/
             for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-              const auto& n_plus           = phi.get_normal_vector(q);
+              const auto& n_plus           = phi.normal_vector(q);
               const auto& grad_u           = phi.get_gradient(q);
               const auto& u                = phi.get_value(q);
               const auto& tensor_product_u = outer_product(phi.get_value(q), phi_extr.get_value(q));
@@ -1818,7 +1818,7 @@ namespace NS_TRBDF2 {
 
             /*--- Loop over quadrature points to compute the integral ---*/
             for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-              const auto& n_plus           = phi.get_normal_vector(q);
+              const auto& n_plus           = phi.normal_vector(q);
               const auto& grad_u           = phi.get_gradient(q);
               const auto& u                = phi.get_value(q);
               const auto& lambda           = std::abs(scalar_product(phi_extr.get_value(q), n_plus));
@@ -1921,8 +1921,8 @@ namespace NS_TRBDF2 {
       phi_p.reinit(face);
       phi_m.reinit(face);
 
-      const auto coef_jump = C_p*0.5*(std::abs((phi_p.get_normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
-                                      std::abs((phi_m.get_normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
+      const auto coef_jump = C_p*0.5*(std::abs((phi_p.normal_vector(0)*phi_p.inverse_jacobian(0))[dim - 1]) +
+                                      std::abs((phi_m.normal_vector(0)*phi_m.inverse_jacobian(0))[dim - 1]));
 
       /*--- Loop over all dofs ---*/
       for(unsigned int i = 0; i < phi_p.dofs_per_component; ++i) {
@@ -1937,7 +1937,7 @@ namespace NS_TRBDF2 {
 
         /*--- Loop over all quadrature points to compute the integral ---*/
         for(unsigned int q = 0; q < phi_p.n_q_points; ++q) {
-          const auto& n_plus        = phi_p.get_normal_vector(q);
+          const auto& n_plus        = phi_p.normal_vector(q);
 
           const auto& avg_grad_pres = 0.5*(phi_p.get_gradient(q) + phi_m.get_gradient(q));
           const auto& jump_pres     = phi_p.get_value(q) - phi_m.get_value(q);
@@ -1980,7 +1980,7 @@ namespace NS_TRBDF2 {
       if(boundary_id == 1) {
         phi.reinit(face);
 
-        const auto coef_jump = C_p*std::abs((phi.get_normal_vector(0)*phi.inverse_jacobian(0))[dim - 1]);
+        const auto coef_jump = C_p*std::abs((phi.normal_vector(0)*phi.inverse_jacobian(0))[dim - 1]);
 
         for(unsigned int i = 0; i < phi.dofs_per_component; ++i) {
           for(unsigned int j = 0; j < phi.dofs_per_component; ++j)
@@ -1989,7 +1989,7 @@ namespace NS_TRBDF2 {
           phi.evaluate(EvaluationFlags::values | EvaluationFlags::gradients);
 
           for(unsigned int q = 0; q < phi.n_q_points; ++q) {
-            const auto& n_plus    = phi.get_normal_vector(q);
+            const auto& n_plus    = phi.normal_vector(q);
 
             const auto& grad_pres = phi.get_gradient(q);
             const auto& pres      = phi.get_value(q);
