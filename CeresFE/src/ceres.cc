@@ -421,8 +421,8 @@ namespace Step22
 //========================================Apply Boundary Conditions=====================================
     {
       constraints.clear();
-      std::vector<bool> component_maskP(dim + 1, false);
-      component_maskP[dim] = true;
+      ComponentMask component_maskP(dim + 1, false);
+      component_maskP.set(dim, true);
       DoFTools::make_hanging_node_constraints(dof_handler, constraints);
       VectorTools::interpolate_boundary_values(dof_handler, 1,
                                                BoundaryValuesP<dim>(), constraints, component_maskP);

@@ -467,9 +467,8 @@ void InformationDensityMeshRefinement<dim>::assemble_system ()
   hanging_node_constraints.condense (system_rhs);
 
   std::map<unsigned int,double> boundary_values;
-  std::vector<bool> component_mask (3);
-  component_mask[0] = component_mask[1] = true;
-  component_mask[2] = false;
+  ComponentMask component_mask (3, true);
+  component_mask.set(2, false);
   VectorTools::interpolate_boundary_values (dof_handler,
                                             0,
                                             Functions::ZeroFunction<dim>(3),
