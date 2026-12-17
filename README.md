@@ -1,3 +1,5 @@
+[![workflows/linux](https://github.com/dealii/code-gallery/actions/workflows/linux.yml/badge.svg?branch=master)](https://github.com/dealii/code-gallery/actions/workflows/linux.yml?query=branch%3Amaster)
+
 # code-gallery
 The [code gallery](https://dealii.org/developer/doxygen/deal.II/CodeGallery.html)
 is a collection of codes based on [deal.II](https://www.dealii.org)
@@ -102,4 +104,3 @@ In essence, here is all you have to do:
    It should allow you to create a 'pull request' for your new code gallery project.
    Do so -- this will alert the deal.II maintainers to the fact that you want to contribute a new project,
    and sets up a short code for the review process.
- 
